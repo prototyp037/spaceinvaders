@@ -8,6 +8,7 @@ import sys
 from settings import Settings
 from ship import Ship
 from bullet import Bullet
+from alien import Alien
 
 
 #this code is gonna be the game skeleton
@@ -26,6 +27,9 @@ class SpaceInvaderGame:
         self.ship = Ship(self)
 
         self.bullets = pygame.sprite.Group()
+
+        self.aliens = pygame.sprite.Group()
+        self._create_fleet()
 
 
         pygame.display.set_caption("Space Invaders")
@@ -59,6 +63,9 @@ class SpaceInvaderGame:
         self.ship.draw()
         for bullet in self.bullets.sprites():
             bullet.draw_bullet()
+        # Draw all aliens
+        for alien in self.aliens.sprites():
+            self.screen.blit(alien.image, alien.rect)
         pygame.display.flip()
 
     def fire_bullet(self):
@@ -85,6 +92,22 @@ class SpaceInvaderGame:
                     self.ship.moving_right = False
                 elif event.key == pygame.K_LEFT:
                     self.ship.moving_left = False
+
+    #creates a fleet of aliens
+
+    def _create_fleet(self):
+        alien = Alien(self)
+        self.aliens.add(alien)
+        alien_width = alien.rect.width
+        current_x = alien_width
+        while (current_x < (self.settings.screen_width)):
+            newAlien = Alien(self)
+            newAlien.x = current_x
+            newAlien.rect.x = current_x
+            self.aliens.add(newAlien)
+            current_x += alien_width * 2
+
+
 
 
 

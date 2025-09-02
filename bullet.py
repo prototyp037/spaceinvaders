@@ -1,6 +1,7 @@
 import pygame
-
+import math
 class Bullet(pygame.sprite.Sprite):
+
     def __init__(self, spaceGame):
         super().__init__()
         self.screen = spaceGame.screen
