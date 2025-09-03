@@ -17,4 +17,6 @@ class Settings:
         self.bullets_allowed = 3
         
         self.alien_speed = 1
+        self.fleet_direction = 1  # 1 represents right; -1 represents left
+        self.alien_drop_speed = 10
 

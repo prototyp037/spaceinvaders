@@ -52,6 +52,11 @@ class SpaceInvaderGame:
 
             #update ship
             self.ship.update()
+
+            self._check_fleet_edges()
+            self.aliens.update()
+
+
             #draws everything on screen
             self.update_screen()
             self.clock.tick(60)
@@ -110,6 +115,22 @@ class SpaceInvaderGame:
             self.aliens.add(newAlien)
             current_x += alien_width * 2
 
+    def _check_fleet_edges(self):
+        for alien in self.aliens.sprites():
+            if alien.check_edges():
+                self._change_fleet()
+                break
+    
+    def _change_fleet(self):
+        for alien in self.aliens.sprites():
+            self._change_direction()
+        self.settings.fleet_direction *= -1
+
+    def _change_direction(self):
+        for alien in self.aliens.sprites():
+            alien.rect.y += self.settings.alien_drop_speed
+
+        self.settings.fleet_direction *= -1
 
 
 
