@@ -66,6 +66,9 @@ class SpaceInvaderGame:
         # Draw all aliens
         for alien in self.aliens.sprites():
             self.screen.blit(alien.image, alien.rect)
+
+        self.aliens.update()
+        
         pygame.display.flip()
 
     def fire_bullet(self):
