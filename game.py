@@ -42,20 +42,16 @@ class SpaceInvaderGame:
         while True:
 
             #this checks all keyboard events
-            self.check_events()
+            self._check_events()
 
-            #this updates bullets (gets rid of old bullets too)
-            self.bullets.update()
-            for bullet in self.bullets.copy():
-                if bullet.rect.bottom <= 0:
-                    self.bullets.remove(bullet)
+            # Update bullets and check for collisions
+            self.update_bullets()
 
             #update ship
             self.ship.update()
 
             self._check_fleet_edges()
             self.aliens.update()
-
 
             #draws everything on screen
             self.update_screen()
@@ -71,8 +67,6 @@ class SpaceInvaderGame:
         # Draw all aliens
         for alien in self.aliens.sprites():
             self.screen.blit(alien.image, alien.rect)
-
-        self.aliens.update()
         
         pygame.display.flip()
 
@@ -82,7 +76,7 @@ class SpaceInvaderGame:
             self.bullets.add(new_bullet)
 
     #this is the main check event loops (I think it pygame would have a list of events for each tick)
-    def check_events(self):
+    def _check_events(self):
         for event in pygame.event.get():
             if event.type == pygame.QUIT:
                 sys.exit()
@@ -122,18 +116,24 @@ class SpaceInvaderGame:
                 break
     
     def _change_fleet(self):
-        for alien in self.aliens.sprites():
-            self._change_direction()
-        self.settings.fleet_direction *= -1
-
-    def _change_direction(self):
+        # Move all aliens down and change direction
         for alien in self.aliens.sprites():
             alien.rect.y += self.settings.alien_drop_speed
-
+        # Reverse the direction once for the entire fleet
         self.settings.fleet_direction *= -1
 
+    def update_bullets(self):
 
+        self.bullets.update()
+        for bullet in self.bullets.copy():
+            if bullet.rect.bottom <= 0:
+                self.bullets.remove(bullet)
 
+        collisions = pygame.sprite.groupcollide(self.bullets, self.aliens, True, True)
+
+        if not self.aliens:
+            self.bullets.empty()
+            self._create_fleet()
 
 
 

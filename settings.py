@@ -20,3 +20,6 @@ class Settings:
         self.fleet_direction = 1  # 1 represents right; -1 represents left
         self.alien_drop_speed = 10
 
+        self.ship_limit = 3
+
+
