@@ -3,12 +3,14 @@
 
 import pygame
 import sys
+import time
 
 
 from settings import Settings
 from ship import Ship
 from bullet import Bullet
 from alien import Alien
+from gamestats import GameStats
 
 
 #this code is gonna be the game skeleton
@@ -24,6 +26,7 @@ class SpaceInvaderGame:
         self.screen = pygame.display.set_mode((640,480))
         
         self.settings = Settings()
+        self.stats = GameStats(self)
         self.ship = Ship(self)
 
         self.bullets = pygame.sprite.Group()
@@ -33,6 +36,9 @@ class SpaceInvaderGame:
 
 
         pygame.display.set_caption("Space Invaders")
+        
+        # Start game in active state
+        self.stats.game_active = True
 
         
 
@@ -44,14 +50,22 @@ class SpaceInvaderGame:
             #this checks all keyboard events
             self._check_events()
 
-            # Update bullets and check for collisions
-            self.update_bullets()
+            if self.stats.game_active:
+                # Update bullets and check for collisions
+                self.update_bullets()
 
-            #update ship
-            self.ship.update()
+                #update ship
+                self.ship.update()
 
-            self._check_fleet_edges()
-            self.aliens.update()
+                self._check_fleet_edges()
+                self.aliens.update()
+                
+                # Check for alien-ship collisions
+                if pygame.sprite.spritecollideany(self.ship, self.aliens):
+                    self._ship_hit()
+                
+                # Check if aliens have reached the bottom
+                self._check_aliens_bottom()
 
             #draws everything on screen
             self.update_screen()
@@ -109,6 +123,24 @@ class SpaceInvaderGame:
             self.aliens.add(newAlien)
             current_x += alien_width * 2
 
+    
+    #when ship is hit
+    def _ship_hit(self):
+        if self.stats.ships_left > 0:
+
+            self.stats.ships_left -= 1
+            self.bullets.empty()
+            self.aliens.empty()
+            self._create_fleet()
+            self.ship.center_ship()
+            time.sleep(1.0)
+        
+        else:
+            self.stats.game_active = False
+            pygame.mouse.set_visible(True)
+
+
+    #this checks the edges of the fleet
     def _check_fleet_edges(self):
         for alien in self.aliens.sprites():
             if alien.check_edges():
@@ -134,6 +166,15 @@ class SpaceInvaderGame:
         if not self.aliens:
             self.bullets.empty()
             self._create_fleet()
+    
+    def _check_aliens_bottom(self):
+        """Check if any aliens have reached the bottom of the screen."""
+        screen_rect = self.screen.get_rect()
+        for alien in self.aliens.sprites():
+            if alien.rect.bottom >= screen_rect.bottom:
+                # Treat this the same as if the ship got hit
+                self._ship_hit()
+                break
 
 
 
